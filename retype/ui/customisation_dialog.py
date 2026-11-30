@@ -763,6 +763,23 @@ class ListView(QListView):
         size.setHeight(10)
         return size
 
+    def selectedRowIndex(self):
+        # type: (ListView) -> QModelIndex | None
+        selectionModel = self.selectionModel()
+        if selectionModel.hasSelection():
+            index = selectionModel.selectedRows()[0]
+            return index
+        return None
+
+    def keyPressEvent(self, e):
+        # type: (ListView, QKeyEvent) -> None
+        if e.key() == Qt.Key.Key_Return:
+            index = self.selectedRowIndex()
+            if index and self.state() == QListView.State.NoState:
+                self.edit(index)
+            return
+        super().keyPressEvent(e)
+
 
 class LibraryPathsWidget(QWidget):
     changed = pyqtSignal(list)
@@ -806,23 +823,15 @@ class LibraryPathsWidget(QWidget):
             index, QItemSelectionModel.ClearAndSelect)
         self.view.edit(index)
 
-    def selectedRowIndex(self):
-        # type: (LibraryPathsWidget) -> QModelIndex | None
-        selectionModel = self.view.selectionModel()
-        if selectionModel.hasSelection():
-            index = selectionModel.selectedRows()[0]
-            return index
-        return None
-
     def removePath(self):
         # type: (LibraryPathsWidget) -> None
-        index = self.selectedRowIndex()
+        index = self.view.selectedRowIndex()
         if isinstance(index, QModelIndex):
             self.model.removeRows(index.row(), 1, QModelIndex())
 
     def modifyPath(self):
         # type: (LibraryPathsWidget) -> None
-        index = self.selectedRowIndex()
+        index = self.view.selectedRowIndex()
         if isinstance(index, QModelIndex):
             self.view.edit(index)
 
@@ -1067,23 +1076,15 @@ class SDictWidget(QWidget):
             index, QItemSelectionModel.ClearAndSelect)
         self.view.edit(index)
 
-    def selectedRowIndex(self):
-        # type: (SDictWidget) -> QModelIndex | None
-        selectionModel = self.view.selectionModel()
-        if selectionModel.hasSelection():
-            index = selectionModel.selectedRows()[0]
-            return index
-        return None
-
     def removeEntry(self):
         # type: (SDictWidget) -> None
-        index = self.selectedRowIndex()
+        index = self.view.selectedRowIndex()
         if index:
             self.model.removeRows(index.row(), 1, QModelIndex())
 
     def modifyEntry(self):
         # type: (SDictWidget) -> None
-        index = self.selectedRowIndex()
+        index = self.view.selectedRowIndex()
         if index:
             self.view.edit(index)
 
@@ -1304,23 +1305,15 @@ class RDictWidget(QWidget):
             index, QItemSelectionModel.ClearAndSelect)
         self.view.edit(index)
 
-    def selectedRowIndex(self):
-        # type: (RDictWidget) -> QModelIndex | None
-        selectionModel = self.view.selectionModel()
-        if selectionModel.hasSelection():
-            index = selectionModel.selectedRows()[0]
-            return index
-        return None
-
     def removeEntry(self):
         # type: (RDictWidget) -> None
-        index = self.selectedRowIndex()
+        index = self.view.selectedRowIndex()
         if index:
             self.model.removeRows(index.row(), 1, QModelIndex())
 
     def modifyEntry(self):
         # type: (RDictWidget) -> None
-        index = self.selectedRowIndex()
+        index = self.view.selectedRowIndex()
         if index:
             self.view.edit(index)
 
@@ -1505,17 +1498,9 @@ class KDictWidget(QWidget):
         self.view.selectionModel().setCurrentIndex(
             index, QItemSelectionModel.ClearAndSelect)
 
-    def selectedRowIndex(self):
-        # type: (KDictWidget) -> QModelIndex | None
-        selectionModel = self.view.selectionModel()
-        if selectionModel.hasSelection():
-            index = selectionModel.selectedRows()[0]
-            return index
-        return None
-
     def modifyEntry(self):
         # type: (KDictWidget) -> None
-        index = self.selectedRowIndex()
+        index = self.view.selectedRowIndex()
         if index:
             self.view.edit(index)
 
