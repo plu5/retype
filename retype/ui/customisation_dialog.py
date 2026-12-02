@@ -558,6 +558,7 @@ class CheckBox(QCheckBox):
 
 class PathSelector(QWidget):
     changed = pyqtSignal(str)
+    browsed = pyqtSignal(QWidget)
 
     def __init__(self, path, parent=None, window_title="Select path"):
         # type: (PathSelector, str, QWidget | None, str) -> None
@@ -593,6 +594,7 @@ class PathSelector(QWidget):
 
         if path:
             self.path_edit.setText(path)
+            self.browsed.emit(self)
 
     def value(self):
         # type: (PathSelector) -> str
@@ -649,6 +651,8 @@ class Delegate(QStyledItemDelegate):
 
 
 class PathDelegate(Delegate):
+    browsed = pyqtSignal(QWidget)
+
     def __init__(self, parent=None):
         # type: (PathDelegate, QWidget | None) -> None
         Delegate.__init__(self, parent)
@@ -664,7 +668,9 @@ class PathDelegate(Delegate):
             logger.error(f'createEditor: EditRole data at index {index} is not'
                          f' str. Received {data} ({type(data)}).')
             data = ''
-        return PathSelector(data, parent)
+        editor = PathSelector(data, parent)
+        editor.browsed.connect(lambda e: self.browsed.emit(editor))
+        return editor
 
     def setModelData(self,
                      editor,  # type: QWidget
@@ -780,6 +786,11 @@ class ListView(QListView):
             return
         super().keyPressEvent(e)
 
+    def confirmEditor(self, editor):
+        # type: (ListView) -> None
+        self.commitData(editor)
+        self.closeEditor(editor, PathDelegate.EndEditHint.NoHint)
+
 
 class LibraryPathsWidget(QWidget):
     changed = pyqtSignal(list)
@@ -791,7 +802,10 @@ class LibraryPathsWidget(QWidget):
         lyt = QFormLayout(self)
         lyt.setContentsMargins(0, 0, 0, 0)
         self.view = ListView()
-        self.view.setItemDelegate(PathDelegate())
+        delegate = PathDelegate()
+        delegate.browsed.connect(
+            lambda e: self.view.confirmEditor(e))
+        self.view.setItemDelegate(delegate)
         self.setModel(library_paths)
         lyt.addRow(self.view)
         pbuttons = QWidget()
