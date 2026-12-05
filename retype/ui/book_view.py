@@ -220,6 +220,11 @@ class BookView(QWidget):
         Keymap.notifier.changed.connect(
             lambda: keymapUpdate(self.actions, self))
 
+    def showEvent(self, e):
+        # type: (BookView, QShowEvent) -> None
+        super().showEvent(e)
+        self._controller.console.clear()
+
     def _loadTheme(self):
         # type: (BookView) -> tuple[C, ...]
         return (Theme.get('BookView.Highlighting.Highlight'),
@@ -783,7 +788,7 @@ class BookView(QWidget):
 
 if TYPE_CHECKING:
     from qt import (  # noqa: F401
-        QPaintEvent, QKeyEvent, QWheelEvent, QIcon, QAction)
+        QPaintEvent, QKeyEvent, QWheelEvent, QShowEvent, QIcon, QAction)
     from retype.ui import MainWin  # noqa: F401
     from retype.controllers import MainController  # noqa: F401
     from typing import Union, Callable, Dict, TypedDict, Never  # noqa: F401
