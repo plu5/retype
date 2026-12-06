@@ -223,7 +223,8 @@ class BookView(QWidget):
     def showEvent(self, e):
         # type: (BookView, QShowEvent) -> None
         super().showEvent(e)
-        self._controller.console.clear()
+        # To avoid timing issues with skipping space-equivalent (#94)
+        self.recalcHighlighting()
 
     def _loadTheme(self):
         # type: (BookView) -> tuple[C, ...]
@@ -620,6 +621,12 @@ class BookView(QWidget):
                 return
             h.fillChars(n)
 
+    def recalcHighlighting(self):
+        # type: (BookView) -> None
+        h = self._console.highlighting_service
+        if h:
+            h._handleHighlighting(self._console.text())
+
     def calcLinePos(self, cursor_pos):
         # type: (BookView, int) -> int
         tally = line_pos = 0
@@ -648,7 +655,7 @@ class BookView(QWidget):
                 self.current_line = self.tobetyped_list[pos]
 
             # Trigger highlighting update in case line should be skipped (#89)
-            self._controller.console.clear()
+            self.recalcHighlighting()
         else:
             logger.error("Bad tobetyped_list; {}".format(self.tobetyped_list))
 

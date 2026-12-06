@@ -57,6 +57,8 @@ class FakeWin(QObject):
 
 
 class FakeConsole:
+    highlighting_service = None
+
     def transferFocus(*_):
         pass
 
