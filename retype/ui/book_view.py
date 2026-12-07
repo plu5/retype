@@ -655,7 +655,8 @@ class BookView(QWidget):
                 self.current_line = self.tobetyped_list[pos]
 
             # Trigger highlighting update in case line should be skipped (#89)
-            self.recalcHighlighting()
+            # Has to be clear rather than direct recalc (#94)
+            self._console.clear()
         else:
             logger.error("Bad tobetyped_list; {}".format(self.tobetyped_list))
 
