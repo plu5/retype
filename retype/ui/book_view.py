@@ -220,6 +220,12 @@ class BookView(QWidget):
         Keymap.notifier.changed.connect(
             lambda: keymapUpdate(self.actions, self))
 
+    def showEvent(self, e):
+        # type: (BookView, QShowEvent) -> None
+        super().showEvent(e)
+        # To avoid timing issues with skipping space-equivalent (#94)
+        self.recalcHighlighting()
+
     def _loadTheme(self):
         # type: (BookView) -> tuple[C, ...]
         return (Theme.get('BookView.Highlighting.Highlight'),
@@ -615,6 +621,12 @@ class BookView(QWidget):
                 return
             h.fillChars(n)
 
+    def recalcHighlighting(self):
+        # type: (BookView) -> None
+        h = self._console.highlighting_service
+        if h:
+            h._handleHighlighting(self._console.text())
+
     def calcLinePos(self, cursor_pos):
         # type: (BookView, int) -> int
         tally = line_pos = 0
@@ -643,7 +655,8 @@ class BookView(QWidget):
                 self.current_line = self.tobetyped_list[pos]
 
             # Trigger highlighting update in case line should be skipped (#89)
-            self._controller.console.clear()
+            # Has to be clear rather than direct recalc (#94)
+            self._console.clear()
         else:
             logger.error("Bad tobetyped_list; {}".format(self.tobetyped_list))
 
@@ -783,7 +796,7 @@ class BookView(QWidget):
 
 if TYPE_CHECKING:
     from qt import (  # noqa: F401
-        QPaintEvent, QKeyEvent, QWheelEvent, QIcon, QAction)
+        QPaintEvent, QKeyEvent, QWheelEvent, QShowEvent, QIcon, QAction)
     from retype.ui import MainWin  # noqa: F401
     from retype.controllers import MainController  # noqa: F401
     from typing import Union, Callable, Dict, TypedDict, Never  # noqa: F401
