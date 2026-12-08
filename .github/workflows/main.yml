@@ -48,7 +48,7 @@ on:
 
 env:
   VERSION_FILE: 'retype/__init__.py'
-  PYTHON_VERSION: 3.8.20
+  PYTHON_VERSION: 3.8.10
   MACOSX_DEPLOYMENT_TARGET: 10.13
 
 jobs:
