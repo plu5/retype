@@ -49,6 +49,10 @@ def build(kind):
         PyInstaller.__main__.run(['./setup/retype-target-hacky.spec'])
         source_dir = dist_dir + '/retype-hacky'
         sub_dir = source_dir + '/include'
+        print('@@', os.listdir(dist_dir))
+        print('@@2', os.listdir(source_dir))
+        print('@@3', os.listdir(sub_dir))
+        print('@@4', os.listdir('.'))
 
         shutil.move(source_dir + '/PyQt5', sub_dir)
         qtlib_dir = sub_dir + '/PyQt5/Qt5/lib'
