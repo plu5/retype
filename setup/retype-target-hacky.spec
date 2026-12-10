@@ -36,7 +36,8 @@ exe = EXE(pyz,  # noqa: F821
           disable_windowed_traceback=False,
           target_arch=None,
           codesign_identity=None,
-          entitlements_file=None)
+          entitlements_file=None,
+          contents_directory='.')
 
 coll = COLLECT(exe,  # noqa: F821
                a.binaries,
