@@ -54,9 +54,6 @@ def build(kind):
         print('@@3', os.listdir(source_dir + '/_internal'))
         print('@@4', os.listdir('.'))
 
-        if not os.path.isdir(source_dir + '/PyQt5'):
-            return
-
         shutil.move(source_dir + '/PyQt5', sub_dir)
         qtlib_dir = sub_dir + '/PyQt5/Qt5/lib'
         os.makedirs(qtlib_dir, exist_ok=True)
