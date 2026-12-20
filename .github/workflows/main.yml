@@ -48,7 +48,9 @@ on:
 
 env:
   VERSION_FILE: 'retype/__init__.py'
-  PYTHON_VERSION: 3.8.10
+  PYTHON_NAME_LINUX: python3.7
+  PYTHON_NAME_WINANDMAC: python3.8
+  PYTHON_VERSION: 3.8.10  # only used for win and macos (linux in Dockerfile)
   MACOSX_DEPLOYMENT_TARGET: 10.13
 
 jobs:
@@ -148,7 +150,7 @@ jobs:
             cd /usr/src/retype
             mv /usr/src/app/venv /usr/src/retype
             chmod 777 .github/workflows/pyinstaller-hack.sh
-            .github/workflows/pyinstaller-hack.sh apply venv/lib/python3.8/site-packages
+            .github/workflows/pyinstaller-hack.sh apply venv/lib/${{ env.PYTHON_NAME_LINUX }}/site-packages
             venv/bin/python setup.py b -k hacky
 
       - name: 1M. Setup Python ${{ env.PYTHON_VERSION }}
@@ -175,7 +177,7 @@ jobs:
         if: matrix.os == 'macos-15-intel' && steps.python_venv_cache.outputs.cache-hit != 'true'
         run: |
           if [ -d "venv" ]; then rm -rf venv; fi
-          python3.8 -m venv venv
+          ${{ env.PYTHON_NAME_WINANDMAC }} -m venv venv
           PYINSTALLER_COMPILE_BOOTLOADER=1 venv/bin/python3 -m pip install pyinstaller setuptools
           venv/bin/python3 -m pip install PyQt5==5.14.2 lxml==4.6.3 # Compatible down to macOS 10.13
           # ^ Explanation:
