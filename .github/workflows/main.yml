@@ -48,7 +48,7 @@ on:
 
 env:
   VERSION_FILE: 'retype/__init__.py'
-  PYTHON_VERSION: 3.7.9
+  PYTHON_VERSION: 3.7.9  # Not used for Linux, see Dockerfile
   MACOSX_DEPLOYMENT_TARGET: 10.13
 
 jobs:
