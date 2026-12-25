@@ -527,9 +527,10 @@ class BookView(QWidget):
                          f'(num chapters: {len(self.book.chapters)})')
             return
 
+        self._controller.console.clear()
+
         self.viewed_chapter_pos = pos
         if move_cursor:
-            self._controller.console.clear()
             self.chapter_pos = pos
             self._initChapter(reset)
             if isspaceorempty(self.tobetyped):
