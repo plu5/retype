@@ -205,9 +205,9 @@ jobs:
 
       - name: 4.5M. Setup newer Python (node-gyp workaround)
         if: matrix.os == 'macos-15-intel'
-        uses: actions/setup-python@v7
+        uses: plu5/macos-setup-python-action@main
         with:
-          version: 3.8
+          version: 3.8.10
       
       - name: 5M. Make dmg
         if: matrix.os == 'macos-15-intel'
