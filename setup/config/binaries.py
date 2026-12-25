@@ -53,7 +53,7 @@ elif ismacos:
         'QtSvg', 'QtWebSockets', 'objectify', 'sax', '_bisect',
         '_bz2', '_codecs', '_ctypes', '_datetime', '_heapq',
         '_json', '_lzma', '_multibyte', '_opcode', '_pickle',
-        '_scproxy', '_socket', '_ssl', '_uuid', 'grp',
+        '_scproxy', '_ssl', '_uuid', 'grp',
         'pyexpat', 'readline', 'resource', 'termios', 'unicodedata',
     }
 
