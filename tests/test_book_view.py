@@ -1,7 +1,9 @@
-from qt import pyqtSignal, QObject
+from qt import pyqtSignal, QObject, QTextCursor, QTextDocument
 from unittest.mock import patch, MagicMock
 
+from retype.services.theme import C
 from retype.ui import BookView
+from retype.ui.book_view import BookDisplay
 
 
 class FakeBook:
@@ -73,6 +75,25 @@ class FakeController:
 
 def _setup():
     return PartiallyFakeBookView(FakeWin(), FakeController())
+
+
+class TestBookDisplay:
+    def test_centreAroundCursor_after_setDocument(self):
+        display = BookDisplay(C(bg='white'), 'Arial')
+        document = QTextDocument()
+        # After a long paragraph, the short lines take more space than
+        # Qt initially estimates. Leave room below the cursor to centre it.
+        document.setPlainText('abc ' * 500 + '\n' + 'hi\n' * 400)
+        display.setDocument(document)
+        cursor = QTextCursor(document)
+        cursor.setPosition(document.findBlockByNumber(300).position())
+        display.setCursor(cursor)
+        display.updateFont()
+
+        display.centreAroundCursor()
+
+        y = display.cursorRect(cursor).center().y()
+        assert abs(y - display.viewport().rect().center().y()) <= 1
 
 
 class TestBookView:
