@@ -55,17 +55,26 @@ class LibraryController(object):
         book_checksum_list = []
         library_items = {}
         idn = 0
+
+        def handleFile(path):
+            nonlocal idn
+            if not path.lower().endswith(".epub"):
+                return
+            checksum = self.checksum(path)
+            if not checksum or checksum in book_checksum_list:
+                return
+            book_checksum_list.append(checksum)
+            library_items[idn] = LibraryItem(idn, path, checksum)
+            idn += 1
+
         for library_path in library_paths:
+            if os.path.isfile(library_path):
+                handleFile(library_path)
+                continue
             for root, dirs, files in os.walk(library_path):
                 for f in files:
-                    if f.lower().endswith(".epub"):
-                        path = os.path.join(root, f)
-                        checksum = self.checksum(path)
-                        if not checksum or checksum in book_checksum_list:
-                            continue
-                        book_checksum_list.append(checksum)
-                        library_items[idn] = LibraryItem(idn, path, checksum)
-                        idn += 1
+                    handleFile(os.path.join(root, f))
+
         return library_items
 
     def instantiateBooks(self):
