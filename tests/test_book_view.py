@@ -1,7 +1,8 @@
-from qt import pyqtSignal, QObject
+from qt import pyqtSignal, QObject, QTextCursor, QTextDocument
 from unittest.mock import patch, MagicMock
 
-from retype.ui import BookView
+from retype.ui.book_view import BookView, BookDisplay
+from retype.services.theme import C
 
 
 class FakeBook:
@@ -73,6 +74,26 @@ class FakeController:
 
 def _setup():
     return PartiallyFakeBookView(FakeWin(), FakeController())
+
+
+class TestBookDisplay:
+    def test_centreAroundCursor_after_setDocument(self):
+        display = BookDisplay(C(bg='white'), 'Arial')
+        document = QTextDocument()
+        document.setPlainText(
+            'one long line ' * 500 + '\n' +
+            'short lines\n' * 400)
+        display.setDocument(document)
+        cursor = QTextCursor(document)
+        cursor.setPosition(document.findBlockByNumber(300).position())
+        display.setCursor(cursor)
+
+        display.centreAroundCursor()
+        distance = abs(display.cursorRect(cursor).center().y() -
+                       display.viewport().rect().center().y())
+        assert distance <= 1, (
+            "Expected cursor vertical centre to be within 1 pixel of display "
+            f"vertical centre, not {distance}")
 
 
 class TestBookView:
