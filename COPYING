@@ -257,13 +257,13 @@ Files: .github/workflows/Dockerfile
        retype/services/theme.py
        retype/stats/__init__.py
        retype/stats/stats_dock.py
-       retype/stats/ui/__init__.py
-       retype/stats/ui/about_dialog.py
-       retype/stats/ui/cover.py
-       retype/stats/ui/main_win.py
-       retype/stats/ui/modeline.py
-       retype/stats/ui/painting.py
-       retype/stats/ui/shelf_view.py
+       retype/ui/__init__.py
+       retype/ui/about_dialog.py
+       retype/ui/cover.py
+       retype/ui/main_win.py
+       retype/ui/modeline.py
+       retype/ui/painting.py
+       retype/ui/shelf_view.py
        retype/__init__.py
        retype/constants.py
        retype/py.typed
