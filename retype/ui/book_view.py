@@ -125,17 +125,22 @@ class BookDisplay(QTextBrowser):
     def centreAroundCursor(self):
         # type: (BookDisplay) -> None
         viewport_height = self.viewport().rect().height()
-        rect = self.cursorRect(self._cursor)
+        cursor_height = self.cursorRect(self._cursor).height()
+        cursor_relative_y = self.cursorRect(self._cursor).y()
         scrollbar = self.verticalScrollBar()
-        target = int(scrollbar.value() + rect.y() -
-                     viewport_height/2 + rect.height()/2)
+
+        target = int(
+            scrollbar.value() + cursor_relative_y -
+            viewport_height/2 + cursor_height/2)
+
+        # After setDocument, the maximum can still come from an estimated
+        # height, and setValue would clamp the target to it. Asking for
+        # the document size makes Qt finish the layout, so the maximum can
+        # be corrected first. (#98)
         if target > scrollbar.maximum():
-            # After setDocument, the maximum can still come from an estimated
-            # height, and setValue would clamp the target to it. Asking for
-            # the document size makes Qt finish the layout, so the maximum can
-            # be corrected first.
             height = self.document().size().toSize().height()
             scrollbar.setMaximum(max(0, height - viewport_height))
+
         scrollbar.setValue(target)
 
     def zoomIn(self, range_=1):
