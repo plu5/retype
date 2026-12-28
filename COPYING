@@ -259,7 +259,6 @@ Files: .github/workflows/Dockerfile
        retype/stats/stats_dock.py
        retype/stats/ui/__init__.py
        retype/stats/ui/about_dialog.py
-       retype/stats/ui/book_view.py
        retype/stats/ui/cover.py
        retype/stats/ui/main_win.py
        retype/stats/ui/modeline.py
@@ -311,7 +310,6 @@ Files: .github/workflows/Dockerfile
        style/0_default.json
        style/stripe.png
        tests/__init__.py
-       tests/test_book_view.py
        tests/test_command_service.py
        tests/test_customisation.py
        tests/test_highlighting_service.py
@@ -327,6 +325,18 @@ Comments: Files where all contributors gave their explicit agreement
           or under a permissive CC0 licence where that is not possible.
 Contributors:
 1. plu5 <plu5@users.noreply.github.com>
+
+Files: retype/ui/book_view.py
+       tests/test_book_view.py
+Licence: Public domain or CC0 1.0 Universal Public Domain Dedication
+Comments: Files where all contributors gave their explicit agreement
+          to place their contributions in the public domain,
+          or under a permissive CC0 licence where that is not possible.
+Contributors:
+1. plu5 <plu5@users.noreply.github.com>
+2. BylerTeard <106724578+BylerTeard@users.noreply.github.com>
+3. OpenAI Codex (AI agent operated by BylerTeard)
+4. Claude (AI agent operated by BylerTeard)
 
 ======================
 External dependencies:

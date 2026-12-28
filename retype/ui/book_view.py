@@ -130,8 +130,10 @@ class BookDisplay(QTextBrowser):
         target = int(scrollbar.value() + rect.y() -
                      viewport_height/2 + rect.height()/2)
         if target > scrollbar.maximum():
-            # After setDocument, Qt can still be estimating the height.
-            # Finish layout before the old maximum clamps the scroll.
+            # After setDocument, the maximum can still come from an estimated
+            # height, and setValue would clamp the target to it. Asking for
+            # the document size makes Qt finish the layout, so the maximum can
+            # be corrected first.
             height = self.document().size().toSize().height()
             scrollbar.setMaximum(max(0, height - viewport_height))
         scrollbar.setValue(target)
