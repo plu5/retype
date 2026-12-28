@@ -115,7 +115,7 @@ Files: qt/__init__.py
        qt/loader.py
        qt/modules.pyi
        qt/modules_name_map.py
-       retype/stats/ui/customisation_dialog.py
+       retype/ui/customisation_dialog.py
 Licence: GNU GPLv3
 Comments: Adapted from calibre 5.13.0 and 3.48.0
           https://github.com/kovidgoyal/calibre/tree/v5.13.0/src/qt
@@ -162,7 +162,7 @@ Contributors:
 1. plu5 <plu5@users.noreply.github.com>
 2. musicamante https://stackexchange.com/users/2275183/musicamante
 
-Files: retype/stats/ui/line_edit.py
+Files: retype/ui/line_edit.py
 Licence: Expat
 Comments: Adapted from ssokolow's OneLineSpellTextEdit
          https://gist.github.com/ssokolow/abb20a30415fa4debce912c38060ca6a
