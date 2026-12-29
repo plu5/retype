@@ -1,5 +1,8 @@
+import errno
+import json
 import sys
-from unittest.mock import patch, ANY
+from unittest.mock import patch
+from qt import QSaveFile
 from PyQt5.Qt import QApplication
 
 from retype.controllers.library import LibraryController, BookWrapper
@@ -28,51 +31,81 @@ def _setup():
     return library, book, data, save
 
 
-@patch('builtins.open')
-@patch('json.dump')
+def test_interrupted_save_preserves_existing_progress(tmp_path):
+    library, book, data, previous = _setup()
+    library.user_dir = str(tmp_path)
+    library.save_file_contents = previous.copy()
+    path = tmp_path / 'save.json'
+    original = json.dumps(previous).encode('utf-8')
+    path.write_bytes(original)
+
+    def interrupted_write(*args, **kwargs):
+        yield '{"unfinished": '
+        raise OSError(errno.ENOSPC, 'No space left on device')
+
+    with patch('json.JSONEncoder.iterencode', side_effect=interrupted_write), \
+            patch('retype.controllers.library.QMessageBox'):
+        assert library.save(book, data) is False
+
+    assert path.read_bytes() == original
+    assert list(tmp_path.iterdir()) == [path]
+
+
+def test_partial_write_preserves_existing_progress(tmp_path):
+    library, book, data, previous = _setup()
+    library.user_dir = str(tmp_path)
+    library.save_file_contents = previous.copy()
+    path = tmp_path / 'save.json'
+    original = json.dumps(previous).encode('utf-8')
+    path.write_bytes(original)
+
+    class PartialWrite(QSaveFile):
+        def write(self, content):
+            return super().write(content[:5])
+
+    with patch('retype.controllers.library.QSaveFile', PartialWrite), \
+            patch('retype.controllers.library.QMessageBox'):
+        assert library.save(book, data) is False
+
+    assert path.read_bytes() == original
+    assert list(tmp_path.iterdir()) == [path]
+    assert library.save(book, data)
+    assert json.loads(path.read_text(encoding='utf-8')) == {
+        **previous, book.checksum: data}
+
+
 class TestLibraryControllerSaveFunction:
-    def test_save_file_exists_and_has_book_save_data_already(
-            self, m_jsondump, m_open):
-        (library, book, data, save) = _setup()
+    def test_save_file_exists_and_has_book_save_data_already(self, tmp_path):
+        library, book, data, _ = _setup()
+        library.user_dir = str(tmp_path)
+        path = tmp_path / 'save.json'
+        library.save_file_contents = {book.checksum: {'test': 'earlier'}}
+        path.write_text(json.dumps(library.save_file_contents), encoding='utf-8')
 
-        library.save_file_contents = {book.checksum: 'other-data'}
-
-        library.save(book, data)
-
-        m_jsondump.assert_called_once_with(
-            {book.checksum: data}, ANY, indent=2)
+        assert library.save(book, data)
+        assert json.loads(path.read_text(encoding='utf-8')) == {
+            book.checksum: data}
         assert book.save_data == data
 
-    def test_save_file_exists_and_does_not_have_book_save_data_yet(
-            self, m_jsondump, m_open):
-        (library, book, data, _) = _setup()
+    def test_save_file_two_books_in_save(self, tmp_path):
+        library, book, data, other_book = _setup()
+        library.user_dir = str(tmp_path)
+        path = tmp_path / 'save.json'
+        library.save_file_contents = other_book.copy()
+        path.write_text(json.dumps(other_book), encoding='utf-8')
 
-        library.save(book, data)
-
-        m_jsondump.assert_called_once_with(
-            {book.checksum: data}, ANY, indent=2)
+        assert library.save(book, data)
+        assert json.loads(path.read_text(encoding='utf-8')) == {
+            **other_book, book.checksum: data}
         assert book.save_data == data
 
-    def test_save_file_two_books_in_save(
-            self, m_jsondump, m_open):
-        (library, book, data, _) = _setup()
-        save = {'other': data, book.checksum: data}
+    def test_save_file_does_not_exist(self, tmp_path):
+        library, book, data, _ = _setup()
+        library.user_dir = str(tmp_path)
 
-        library.save_file_contents = save
-
-        library.save(book, data)
-
-        m_jsondump.assert_called_once_with(save, ANY, indent=2)
-        assert book.save_data == data
-
-    def test_save_file_does_not_exist(
-            self, m_jsondump, m_open):
-        (library, book, data, save) = _setup()
-
-        library.save(book, data)
-
-        m_jsondump.assert_called_once_with(
-            {book.checksum: data}, ANY, indent=2)
+        assert library.save(book, data)
+        assert json.loads((tmp_path / 'save.json').read_text(
+            encoding='utf-8')) == {book.checksum: data}
         assert book.save_data == data
 
 

@@ -5,7 +5,7 @@ import traceback
 from lxml.html import fromstring, builder, tostring, xhtml_to_html
 from lxml.etree import _Element
 from ebooklib import epub
-from qt import QTextBrowser, QMessageBox
+from qt import QTextBrowser, QMessageBox, QIODevice, QSaveFile
 
 from typing import TYPE_CHECKING
 
@@ -116,8 +116,16 @@ class LibraryController(object):
             save = self.save_file_contents = {key: data}
 
         try:
-            with open(self.save_abs_path, 'w', encoding='utf-8') as f:
-                json.dump(save, f, indent=2)
+            content = json.dumps(save, indent=2).encode('utf-8')
+            save_file = QSaveFile(self.save_abs_path)
+            if not save_file.open(QIODevice.WriteOnly):
+                raise OSError(save_file.errorString())
+            write_error = None
+            if save_file.write(content) != len(content):
+                write_error = save_file.errorString()
+                save_file.cancelWriting()
+            if not save_file.commit():
+                raise OSError(write_error or save_file.errorString())
         except OSError as e:
             s = 'Unable to save progress to disk.'
             if e is FileNotFoundError:
